@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"charm.land/cvt"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/charmbracelet/x/vt"
 
 	"github.com/dillo/brewery/internal/jobs"
 	"github.com/dillo/brewery/internal/theme"
@@ -40,7 +40,7 @@ type drawer struct {
 	st         theme.Styles
 	open       bool
 	job        *jobs.Job
-	term       *vt.SafeEmulator
+	term       *cvt.SafeEmulator
 	reply      *replyTo
 	raw        strings.Builder // this run's output, for spotting lock errors
 	cols, rows int
@@ -49,7 +49,7 @@ type drawer struct {
 
 func newDrawer(st theme.Styles) drawer {
 	d := drawer{st: st, cols: 80, rows: 10, reply: &replyTo{}}
-	d.term = vt.NewSafeEmulator(d.cols, d.rows)
+	d.term = cvt.NewSafeEmulator(d.cols, d.rows)
 	// The emulator answers terminal queries ("where is the cursor?") on its
 	// read side and blocks if nobody reads, so replies are always drained.
 	go func() { _, _ = io.Copy(d.reply, d.term) }()
